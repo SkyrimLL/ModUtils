@@ -132,6 +132,18 @@ Excluded files include:
 
 The script preserves timestamps/metadata via `shutil.copy2`.
 
+### Built-in Markdown copy (github only)
+
+Any `file_patterns` entry ending in `.md` (for example `"README.md"` or `"SLP_*.md"`) is deployed to `github_folder` only, never to `release_folder` or `vortex_staging_folder`. Only `.md` files matching such explicit patterns are copied; no other `.md` files are picked up automatically.
+
+Example:
+
+```json
+{ "path": "", "file_patterns": ["SexLab-Parasites.esp", "README.md"] }
+```
+
+Broad patterns like `*.*` still match `.md` files and copy them to all destinations as before.
+
 ## Archive Behavior
 
 If a mod defines `archive_folder` and at least one file was copied:

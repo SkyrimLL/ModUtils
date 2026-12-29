@@ -155,7 +155,12 @@ def deploy_mods(mods_data, mod_group_name, mod_name):
                     if vortex_staging_folder:
                         destination_folders.append(vortex_staging_folder)
 
-                    filesfound = deploy_files([source_folder], destination_folders, mod_assets, mode)
+                    general_assets, md_assets = split_markdown_assets(mod_assets)
+
+                    filesfound = deploy_files([source_folder], destination_folders, general_assets, mode)
+
+                    if github_folder and md_assets:
+                        filesfound += deploy_files([source_folder], [github_folder], md_assets, mode)
                     # print("Files found: " + str(filesfound))
 
                     if ('archive_target' in this_mod):
@@ -218,6 +223,21 @@ def deploy_mods(mods_data, mod_group_name, mod_name):
 
     if (mod_match == 0):
             print(f"{Fore.YELLOW}:: No mods deployed{Style.RESET_ALL}")
+
+
+def split_markdown_assets(modassets_list):
+    # Built-in rule: patterns explicitly targeting .md files are deployed to the github folder only.
+    general_assets = []
+    md_assets = []
+    for asset in modassets_list:
+        patterns = asset["file_patterns"]
+        md_patterns = [p for p in patterns if p.lower().endswith(".md")]
+        other_patterns = [p for p in patterns if not p.lower().endswith(".md")]
+        if other_patterns:
+            general_assets.append({**asset, "file_patterns": other_patterns})
+        if md_patterns:
+            md_assets.append({**asset, "file_patterns": md_patterns})
+    return general_assets, md_assets
 
 
 def deploy_files(source_list, destination_list, modassets_list, mode):
